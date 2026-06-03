@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aylanmadan olinadigan soliq — Simulyator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Rubik:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0f1729;
+  --bg2: #1a2340;
+  --bg3: #243056;
+  --accent: #00d4aa;
+  --accent2: #00b894;
+  --gold: #ffd700;
+  --red: #ff4757;
+  --blue: #3742fa;
+  --purple: #a855f7;
+  --pink: #ec4899;
+  --orange: #f59e0b;
+  --white: #f1f5f9;
+  --gray: #94a3b8;
+  --card: rgba(30, 41, 74, 0.85);
+  --glass: rgba(255,255,255,0.06);
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,212,170,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(168,85,247,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 80%, rgba(59,130,246,0.06) 0%, transparent 50%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.container { max-width:1100px; margin:0 auto; padding:20px; position:relative; z-index:1; }
+
+/* HEADER */
+.header {
+  text-align:center;
+  padding:40px 20px 30px;
+  position:relative;
+}
+.header .brand {
+  display:inline-block;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+.header h1 {
+  font-family:'Rubik',sans-serif;
+  font-size: clamp(24px,5vw,42px);
+  font-weight:800;
+  line-height:1.2;
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:8px;
+}
+.header p { color:var(--gray); font-size:15px; }
+
+/* NAV */
+.nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  margin:24px 0 32px;
+}
+.nav button {
+  background: var(--glass);
+  border:1px solid rgba(255,255,255,0.1);
+  color:var(--gray);
+  padding:10px 18px;
+  border-radius:50px;
+  font-family:'Nunito',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .3s;
+  white-space:nowrap;
+}
+.nav button:hover { border-color:var(--accent); color:var(--white); }
+.nav button.active {
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  border-color:transparent;
+  color:#fff;
+  box-shadow: 0 4px 20px rgba(0,212,170,0.3);
+}
+
+/* SECTIONS */
+.section { display:none; animation: fadeUp .5s ease; }
+.section.active { display:block; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  padding:28px;
+  margin-bottom:20px;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+
+/* INFOGRAPHIC */
+.info-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+  gap:18px;
+  margin-top:20px;
+}
+.info-card {
+  background: linear-gradient(135deg, var(--bg2), var(--bg3));
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:var(--radius);
+  padding:24px;
+  position:relative;
+  overflow:hidden;
+  transition: transform .3s, box-shadow .3s;
+}
+.info-card:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,0.4); }
+.info-card .icon {
+  width:48px; height:48px;
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px;
+  margin-bottom:14px;
+}
+.info-card h3 { font-size:16px; font-weight:800; margin-bottom:8px; color:var(--white); }
+.info-card p { font-size:13px; color:var(--gray); line-height:1.6; }
+.info-card .tag {
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+  margin-top:10px;
+}
+
+/* FLASHCARD */
+.flash-container { perspective:1000px; max-width:600px; margin:30px auto; }
+.flashcard {
+  width:100%; min-height:300px;
+  position:relative;
+  cursor:pointer;
+  transform-style: preserve-3d;
+  transition: transform .6s;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flash-face {
+  position:absolute;
+  width:100%; height:100%;
+  backface-visibility: hidden;
+  border-radius:var(--radius);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:32px;
+  text-align:center;
+}
+.flash-front {
+  background: linear-gradient(135deg, #1e3a5f, #2d1b69);
+  border:2px solid rgba(0,212,170,0.3);
+}
+.flash-back {
+  background: linear-gradient(135deg, #0d3b2e, #1a2340);
+  border:2px solid rgba(0,184,148,0.4);
+  transform: rotateY(180deg);
+}
+.flash-front h3 { font-size:20px; color:var(--accent); margin-bottom:14px; }
+.flash-front p { font-size:16px; line-height:1.7; }
+.flash-back h3 { font-size:18px; color:var(--accent2); margin-bottom:14px; }
+.flash-back p { font-size:15px; line-height:1.7; color:var(--gray); }
+.flash-nav { display:flex; gap:12px; justify-content:center; margin-top:20px; }
+.flash-nav button {
+  padding:10px 24px;
+  border-radius:50px;
+  border:1px solid rgba(255,255,255,0.15);
+  background:var(--glass);
+  color:var(--white);
+  font-family:'Nunito';
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+  transition:all .3s;
+}
+.flash-nav button:hover { background:var(--accent); color:#000; border-color:var(--accent); }
+.flash-counter { text-align:center; color:var(--gray); font-size:14px; margin-top:12px; }
+
+/* GAME & TESTS */
+.game-header {
+  text-align:center;
+  margin-bottom:24px;
+}
+.game-header h2 {
+  font-size:24px;
+  font-weight:800;
+  margin-bottom:6px;
+}
+.game-header p { color:var(--gray); font-size:14px; }
+
+.progress-bar {
+  width:100%;
+  height:8px;
+  background:var(--bg);
+  border-radius:4px;
+  margin:16px 0;
+  overflow:hidden;
+}
+.progress-fill {
+  height:100%;
+  background: linear-gradient(90deg, var(--accent), var(--blue));
+  border-radius:4px;
+  transition: width .4s;
+}
+
+.timer-bar {
+  width:100%;
+  height:6px;
+  background:var(--bg);
+  border-radius:3px;
+  margin:12px 0;
+  overflow:hidden;
+}
+.timer-fill {
+  height:100%;
+  background: linear-gradient(90deg, var(--gold), var(--red));
+  border-radius:3px;
+  transition: width .1s linear;
+}
+
+.stats-row {
+  display:flex;
+  justify-content:center;
+  gap:24px;
+  margin:12px 0;
+  flex-wrap:wrap;
+}
+.stat-item {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:14px;
+  font-weight:700;
+}
+.stat-item .dot {
+  width:10px; height:10px;
+  border-radius:50%;
+}
+
+.question-box {
+  background: var(--bg3);
+  border-radius:var(--radius);
+  padding:24px;
+  text-align:center;
+  margin:20px 0;
+  font-size:17px;
+  font-weight:700;
+  line-height:1.5;
+  min-height:80px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.options-grid {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:12px;
+  margin-top:16px;
+}
+@media(max-width:600px) {
+  .options-grid { grid-template-columns:1fr; }
+}
+.option-btn {
+  background: var(--glass);
+  border:2px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  padding:16px 20px;
+  color:var(--white);
+  font-family:'Nunito';
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .3s;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.option-btn:hover:not(.disabled) {
+  border-color:var(--accent);
+  background:rgba(0,212,170,0.1);
+  transform:scale(1.02);
+}
+.option-btn.correct {
+  border-color:var(--accent) !important;
+  background:rgba(0,212,170,0.2) !important;
+  animation: pulseGreen .5s;
+}
+.option-btn.wrong {
+  border-color:var(--red) !important;
+  background:rgba(255,71,87,0.2) !important;
+  animation: shakeX .5s;
+}
+.option-btn.disabled { pointer-events:none; opacity:0.7; }
+.option-btn .label {
+  position:absolute;
+  top:8px; left:12px;
+  font-size:11px;
+  color:var(--gray);
+  font-weight:600;
+}
+
+@keyframes pulseGreen {
+  0%,100%{ box-shadow:none; }
+  50%{ box-shadow:0 0 30px rgba(0,212,170,0.5); }
+}
+@keyframes shakeX {
+  0%,100%{ transform:translateX(0); }
+  25%{ transform:translateX(-8px); }
+  75%{ transform:translateX(8px); }
+}
+
+/* START SCREEN */
+.start-screen {
+  text-align:center;
+  padding:40px 20px;
+}
+.start-screen h2 { font-size:28px; font-weight:800; margin-bottom:12px; }
+.start-screen p { color:var(--gray); margin-bottom:24px; font-size:15px; line-height:1.6; }
+.start-btn {
+  display:inline-block;
+  padding:14px 40px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  border:none;
+  border-radius:50px;
+  color:#fff;
+  font-family:'Nunito';
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  transition:all .3s;
+  box-shadow:0 4px 20px rgba(0,212,170,0.3);
+}
+.start-btn:hover { transform:scale(1.05); box-shadow:0 6px 30px rgba(0,212,170,0.4); }
+
+/* RESULTS */
+.results-card {
+  text-align:center;
+  padding:40px;
+}
+.results-card .score-circle {
+  width:140px; height:140px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 20px;
+  font-size:42px;
+  font-weight:900;
+  position:relative;
+}
+.results-card .score-circle::before {
+  content:'';
+  position:absolute;
+  inset:-4px;
+  border-radius:50%;
+  padding:4px;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.results-card h2 { font-size:24px; margin-bottom:8px; }
+.results-card .msg { color:var(--gray); font-size:15px; margin-bottom:24px; }
+
+.review-list { text-align:left; margin-top:20px; }
+.review-item {
+  background:var(--bg3);
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:10px;
+  border-left:4px solid var(--red);
+}
+.review-item.correct-review { border-left-color:var(--accent); }
+.review-item .q-text { font-size:14px; font-weight:700; margin-bottom:6px; }
+.review-item .a-info { font-size:13px; color:var(--gray); }
+.review-item .a-info span { font-weight:700; }
+.review-item .a-info .right { color:var(--accent); }
+.review-item .a-info .wrong-a { color:var(--red); }
+
+/* FIREWORKS */
+.firework-canvas {
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* FOOTER */
+.footer {
+  text-align:center;
+  padding:40px 20px;
+  color:var(--gray);
+  font-size:13px;
+}
+.footer .faxr {
+  font-weight:800;
+  font-size:15px;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:4px;
+}
+.footer a { color:var(--accent); text-decoration:none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--bg3); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<canvas class="firework-canvas" id="fireworkCanvas"></canvas>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">FAXR MADAD KONSALT — Buxgalteriya Maktabi</div>
+    <h1>Aylanmadan olinadigan soliq</h1>
+    <p>Interaktiv simulyator — o'rganing, mashq qiling, bilimingizni sinang!</p>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav" id="mainNav">
+    <button class="active" onclick="showSection('infografika')">Infografika</button>
+    <button onclick="showSection('fleshkarta')">Fleshkartalar</button>
+    <button onclick="showSection('game')">Debet yoki Kredit?</button>
+    <button onclick="showSection('test1')">Test 1 — Nazariya</button>
+    <button onclick="showSection('test2')">Test 2 — Tahliliy</button>
+    <button onclick="showSection('test3')">Test 3 — O'tkazmalar</button>
+  </div>
+
+  <!-- ===== 1. INFOGRAFIKA ===== -->
+  <div class="section active" id="sec-infografika">
+    <div class="card">
+      <h2 style="text-align:center;font-size:22px;margin-bottom:6px;">Aylanmadan olinadigan soliq — Asosiy ma'lumotlar</h2>
+      <p style="text-align:center;color:var(--gray);font-size:14px;margin-bottom:20px;">Soliq kodeksiga asosan umumiy ko'rinish</p>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="icon" style="background:rgba(0,212,170,0.15);color:var(--accent);">&#128176;</div>
+        <h3>Soliq ob'yekti</h3>
+        <p>Aylanmadan olinadigan soliq ob'yekti — jami daromad. Har qanday shaklda va faoliyatdan olinishi lozim bo'lgan daromadlar kiritiladi (SK 463-m.).</p>
+        <span class="tag" style="background:rgba(0,212,170,0.15);color:var(--accent);">SK 463-modda</span>
+      </div>
+      <div class="info-card">
+        <div class="icon" style="background:rgba(168,85,247,0.15);color:var(--purple);">&#128200;</div>
+        <h3>Soliq stavkasi</h3>
+        <p>Asosiy stavka — 4%. Chakana savdo (boshqa aholi punktlari) — 2%. YaTT va o'zini o'zi band qilganlar — 1%. Imtiyozli — 0%.</p>
+        <span class="tag" style="background:rgba(168,85,247,0.15);color:var(--purple);">SK 467-modda</span>
+      </div>
+      <div class="info-card">
+        <div class="icon" style="background:rgba(245,158,11,0.15);color:var(--orange);">&#128197;</div>
+        <h3>Soliq davri va hisobot</h3>
+        <p>Soliq davri — kalendar yil. Hisobot davri — bir oy. To'lash muddati — keyingi oyning 15-kunigacha (SK 469, 470-m.).</p>
+        <span class="tag" style="background:rgba(245,158,11,0.15);color:var(--orange);">SK 469-470-modda</span>
+      </div>
+      <div class="info-card">
+        <div class="icon" style="background:rgba(236,72,153,0.15);color:var(--pink);">&#128101;</div>
+        <h3>Kim to'laydi?</h3>
+        <p>Jami daromadi 1 mlrd so'mdan oshmagan korxonalar. YaTT va o'zini o'zi band qilgan — realizatsiyadan daromadi kamida 1 mlrd so'm (SK 461-m.).</p>
+        <span class="tag" style="background:rgba(236,72,153,0.15);color:var(--pink);">SK 461-modda</span>
+      </div>
+      <div class="info-card">
+        <div class="icon" style="background:rgba(55,66,250,0.15);color:var(--blue);">&#128203;</div>
+        <h3>Hisob-kitob tartibi</h3>
+        <p>Soliq bazasi x soliq stavkasi = soliq summasi. O'sib boruvchi yakun bilan hisoblanadi. Avvalgi davrlar to'lovi chegiriladi.</p>
+        <span class="tag" style="background:rgba(55,66,250,0.15);color:var(--blue);">SK 470-modda</span>
+      </div>
+      <div class="info-card">
+        <div class="icon" style="background:rgba(255,215,0,0.15);color:var(--gold);">&#127775;</div>
+        <h3>Soliq bazasidan chegirmalar</h3>
+        <p>Davlat obligatsiyalari, dividendlar, qaytariladigan tara, eksport daromadlari (2025 gacha), o'tgan yil daromadlari chegiriladi (SK 464-m.).</p>
+        <span class="tag" style="background:rgba(255,215,0,0.15);color:var(--gold);">SK 464-modda</span>
+      </div>
+      <div class="info-card">
+        <div class="icon" style="background:rgba(255,71,87,0.15);color:var(--red);">&#9888;</div>
+        <h3>QQS ga o'tish majburiyati</h3>
+        <p>Jami daromad 1 mlrd so'mdan oshsa, import qilsa, aksiz tovar ishlab chiqarsa — QQS va foyda solig'i to'lashga o'tish shart (SK 462-m.).</p>
+        <span class="tag" style="background:rgba(255,71,87,0.15);color:var(--red);">SK 462-modda</span>
+      </div>
+      <div class="info-card">
+        <div class="icon" style="background:rgba(0,184,148,0.15);color:var(--accent2);">&#127919;</div>
+        <h3>Imtiyozlar</h3>
+        <p>IT-Park rezidentlari, mehmonxonalar, nodavlat ta'lim tashkilotlari va boshqalar uchun soliqdan ozod qilish yoki stavka kamaytirish nazarda tutilgan.</p>
+        <span class="tag" style="background:rgba(0,184,148,0.15);color:var(--accent2);">SK 483-modda</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 2. FLESHKARTALAR ===== -->
+  <div class="section" id="sec-fleshkarta">
+    <div class="flash-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flash-face flash-front">
+          <h3 id="flashQ">Savol</h3>
+          <p id="flashQText"></p>
+          <p style="margin-top:16px;font-size:12px;color:var(--gray);">Javobni ko'rish uchun bosing &#8635;</p>
+        </div>
+        <div class="flash-face flash-back">
+          <h3>Javob</h3>
+          <p id="flashAText"></p>
+        </div>
+      </div>
+      <div class="flash-nav">
+        <button onclick="prevFlash()">&#9664; Oldingi</button>
+        <button onclick="flipCard()">&#8635; Aylantirish</button>
+        <button onclick="nextFlash()">Keyingi &#9654;</button>
+      </div>
+      <div class="flash-counter" id="flashCounter"></div>
+    </div>
+  </div>
+
+  <!-- ===== 3. DEBET YOKI KREDIT O'YINI ===== -->
+  <div class="section" id="sec-game">
+    <div id="gameStart" class="start-screen">
+      <h2>&#127918; Debetmi yoki Kreditmi?</h2>
+      <p>Xo'jalik operatsiyalari ko'rsatiladi. Berilgan schyot (6410, 9810 va boshqalar) qaysi tomonda — Debet yoki Kredit ekanini toping!<br>20 ta savol. Har biriga 15 soniya vaqt beriladi.</p>
+      <button class="start-btn" onclick="startGame()">&#9654; O'yinni boshlash</button>
+    </div>
+    <div id="gamePlay" style="display:none;">
+      <div class="game-header">
+        <h2>&#127918; Debetmi yoki Kreditmi?</h2>
+        <div class="stats-row">
+          <div class="stat-item"><div class="dot" style="background:var(--accent);"></div> To'g'ri: <span id="gCorrect">0</span></div>
+          <div class="stat-item"><div class="dot" style="background:var(--red);"></div> Noto'g'ri: <span id="gWrong">0</span></div>
+          <div class="stat-item">&#9201; Savol: <span id="gNum">1</span>/20</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="gProgress" style="width:5%"></div></div>
+        <div class="timer-bar"><div class="timer-fill" id="gTimer" style="width:100%"></div></div>
+      </div>
+      <div class="question-box" id="gQuestion"></div>
+      <div class="options-grid" id="gOptions"></div>
+    </div>
+    <div id="gameResult" style="display:none;"></div>
+  </div>
+
+  <!-- ===== 4. TEST 1 — NAZARIYA ===== -->
+  <div class="section" id="sec-test1">
+    <div id="test1Start" class="start-screen">
+      <h2>&#128218; Test 1 — Nazariy savollar</h2>
+      <p>Aylanmadan olinadigan soliq nazariyasidan 10 ta savol.<br>Bilimingizni sinab ko'ring!</p>
+      <button class="start-btn" onclick="startTest('test1')">&#9654; Testni boshlash</button>
+    </div>
+    <div id="test1Play" style="display:none;"></div>
+    <div id="test1Result" style="display:none;"></div>
+  </div>
+
+  <!-- ===== 5. TEST 2 — TAHLILIY ===== -->
+  <div class="section" id="sec-test2">
+    <div id="test2Start" class="start-screen">
+      <h2>&#128269; Test 2 — Tahliliy savollar</h2>
+      <p>"Nima noto'g'ri?", "Nima yetishmayapti?", "Qanday tuzatiladi?" shaklidagi savollar.<br>10 ta savol — diqqat bilan o'qing!</p>
+      <button class="start-btn" onclick="startTest('test2')">&#9654; Testni boshlash</button>
+    </div>
+    <div id="test2Play" style="display:none;"></div>
+    <div id="test2Result" style="display:none;"></div>
+  </div>
+
+  <!-- ===== 6. TEST 3 — O'TKAZMALAR ===== -->
+  <div class="section" id="sec-test3">
+    <div id="test3Start" class="start-screen">
+      <h2>&#128209; Test 3 — Buxgalteriya o'tkazmalari</h2>
+      <p>Aylanmadan olinadigan soliqqa oid schyotlar va o'tkazmalardan 10 ta savol.<br>FAXR MADAD KONSALT buxgalteriya maktabi</p>
+      <button class="start-btn" onclick="startTest('test3')">&#9654; Testni boshlash</button>
+    </div>
+    <div id="test3Play" style="display:none;"></div>
+    <div id="test3Result" style="display:none;"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="faxr">FAXR MADAD KONSALT</div>
+    <p>Buxgalteriya maktabi — Bilim va amaliyot uyg'unligi</p>
+  </div>
+</div>
+
+<script>
+// ============ AUDIO (Web Audio API) ============
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playCorrectSound() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    // Happy ascending arpeggio
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.15, now + i*0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.1 + 0.4);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + i*0.1);
+      osc.stop(now + i*0.1 + 0.4);
+    });
+  } catch(e) {}
+}
+
+function playWrongSound() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    // Buzzer
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 150;
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.5);
+  } catch(e) {}
+}
+
+function playTickSound() {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 800;
+    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.05);
+  } catch(e) {}
+}
+
+function playCelebration() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const melody = [523,659,784,1047,784,1047,1319,1047];
+    melody.forEach((f,i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = f;
+      g.gain.setValueAtTime(0.12, now+i*0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, now+i*0.12+0.3);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now+i*0.12);
+      osc.stop(now+i*0.12+0.3);
+    });
+  } catch(e) {}
+}
+
+// ============ FIREWORKS ============
+const fwCanvas = document.getElementById('fireworkCanvas');
+const fwCtx = fwCanvas.getContext('2d');
+let particles = [];
+let fwAnimId = null;
+
+function resizeFW() {
+  fwCanvas.width = window.innerWidth;
+  fwCanvas.height = window.innerHeight;
+}
+resizeFW();
+window.addEventListener('resize', resizeFW);
+
+function spawnFirework(x, y) {
+  const colors = ['#00d4aa','#ffd700','#ff4757','#3742fa','#a855f7','#ec4899','#f59e0b'];
+  for (let i = 0; i < 40; i++) {
+    const angle = (Math.PI * 2 / 40) * i;
+    const speed = 2 + Math.random() * 4;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.015 + Math.random() * 0.01,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      size: 2 + Math.random() * 2
+    });
+  }
+}
+
+function animateFireworks() {
+  fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+  particles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05;
+    p.life -= p.decay;
+    if (p.life <= 0) { particles.splice(i, 1); return; }
+    fwCtx.globalAlpha = p.life;
+    fwCtx.fillStyle = p.color;
+    fwCtx.beginPath();
+    fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    fwCtx.fill();
+  });
+  fwCtx.globalAlpha = 1;
+  if (particles.length > 0) {
+    fwAnimId = requestAnimationFrame(animateFireworks);
+  } else {
+    cancelAnimationFrame(fwAnimId);
+    fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+  }
+}
+
+function launchFireworks() {
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      spawnFirework(
+        100 + Math.random() * (window.innerWidth - 200),
+        100 + Math.random() * (window.innerHeight / 2)
+      );
+    }, i * 300);
+  }
+  if (!fwAnimId || particles.length === 0) animateFireworks();
+}
+
+// ============ NAVIGATION ============
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach((b, i) => {
+    b.classList.remove('active');
+  });
+  const tabs = ['infografika','fleshkarta','game','test1','test2','test3'];
+  const idx = tabs.indexOf(id);
+  if (idx >= 0) document.querySelectorAll('.nav button')[idx].classList.add('active');
+}
+
+// ============ FLASHCARDS ============
+const flashcards = [
+  {q:"Aylanmadan olinadigan soliq ob'yekti nima?", a:"Jami daromad — har qanday shaklda va har qanday faoliyatdan olinishi lozim bo'lgan daromadlar (SK 463-modda)."},
+  {q:"Soliq davri va hisobot davri qanday?", a:"Soliq davri — kalendar yil. Hisobot davri — bir oy (SK 469-modda)."},
+  {q:"Asosiy soliq stavkasi necha foiz?", a:"Iqtisodiyotning barcha tarmoqlari uchun asosiy stavka — 4% (SK 467-modda)."},
+  {q:"YaTT lar uchun soliq stavkasi qancha?", a:"Yakka tartibdagi tadbirkorlar va o'zini o'zi band qilganlar uchun stavka — 1%."},
+  {q:"Jami daromad chegarasi qancha?", a:"Korxona jami daromadi kalendar yilida 1 mlrd so'mdan oshmasligi kerak, aks holda QQS ga o'tadi."},
+  {q:"Soliq qaysi muddatda to'lanadi?", a:"Har oyda — hisobot davridan keyingi oyning 15-kunidan kechiktirmay to'lanadi."},
+  {q:"6410 schyot nima uchun ishlatiladi?", a:"6410 — 'Byudjetga to'lovlar bo'yicha qarz' schyoti. Aylanmadan olinadigan soliq hisoblanganda kreditlanadi."},
+  {q:"9810 schyot nima uchun ishlatiladi?", a:"9810 — 'Joriy xarajatlar' schyoti. Aylanmadan olinadigan soliq xarajati sifatida debetga yoziladi."},
+  {q:"Soliq bazasidan nimalar chegiriladi?", a:"Davlat obligatsiyalari daromadi, dividendlar, qaytariladigan tara, eksport daromadlari (2025 gacha) va o'tgan yil daromadlari."},
+  {q:"Qaysi tashkilotlar soliq to'lay olmaydi?", a:"Import qiluvchilar, aksiz ishlab chiqaruvchilar, benzin sotuvchilar, bozorlar, audit tashkilotlari va boshqalar."},
+  {q:"Hisob-kitob qanday tartibda taqdim etiladi?", a:"Har oyda — 15-kunga qadar, yil yakuni — 15 fevralga qadar. my.soliq.uz orqali shakllantiriladi."},
+  {q:"O'sib boruvchi yakun nima?", a:"Daromad yil boshidan ortib boruvchi yakun bilan hisoblanadi: yanvar, yanvar-fevral, yanvar-mart va hokazo."},
+  {q:"Tekin berilgan tovar soliqqga tortiladimi?", a:"Ha, tannarxi yoki sotib olish bahosi soliq ob'yekti bo'ladi. Xayriya va ta'lim muassasalariga beriladigan bundan mustasno."},
+  {q:"Vositachilar daromadni qanday aniqlaydi?", a:"Vositachilik haqi summasidan kelib chiqqan holda aniqlanadi, lekin daromad chegarasi umumiy aylanmadan hisoblanadi."},
+  {q:"IT-Park rezidentlari uchun imtiyoz bormi?", a:"Ha, IT-Park rezidentlari 2028 yilga qadar, ayrim shartlarda 2040 yilga qadar aylanmadan olinadigan soliqdan ozod."}
+];
+
+let flashIdx = 0;
+function updateFlash() {
+  document.getElementById('flashQ').textContent = (flashIdx+1) + '-karta';
+  document.getElementById('flashQText').textContent = flashcards[flashIdx].q;
+  document.getElementById('flashAText').textContent = flashcards[flashIdx].a;
+  document.getElementById('flashCounter').textContent = (flashIdx+1) + ' / ' + flashcards.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
+function nextFlash() { flashIdx = (flashIdx + 1) % flashcards.length; updateFlash(); }
+function prevFlash() { flashIdx = (flashIdx - 1 + flashcards.length) % flashcards.length; updateFlash(); }
+updateFlash();
+
+// ============ UTILITY ============
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============ DEBET/KREDIT GAME ============
+const gameQuestions = [
+  {q:"Aylanmadan olinadigan soliq hisoblandi. 6410 schyot qaysi tomonda?", correct:"Kredit 6410", opts:["Kredit 6410","Debet 6410","Kredit 9010","Debet 5110"]},
+  {q:"Aylanmadan olinadigan soliq hisoblandi. 9810 schyot qaysi tomonda?", correct:"Debet 9810", opts:["Debet 9810","Kredit 9810","Debet 9410","Kredit 6410"]},
+  {q:"Soliq byudjetga to'landi. 6410 schyot qaysi tomonda?", correct:"Debet 6410", opts:["Debet 6410","Kredit 6410","Debet 9810","Kredit 5110"]},
+  {q:"Soliq byudjetga to'landi. 5110 schyot qaysi tomonda?", correct:"Kredit 5110", opts:["Kredit 5110","Debet 5110","Kredit 5010","Debet 6410"]},
+  {q:"Tovar realizatsiyasidan daromad olindi. 9010 schyot qaysi tomonda?", correct:"Kredit 9010", opts:["Kredit 9010","Debet 9010","Kredit 9810","Debet 4010"]},
+  {q:"Xaridor pul o'tkazdi. 5110 schyot qaysi tomonda?", correct:"Debet 5110", opts:["Debet 5110","Kredit 5110","Debet 6410","Kredit 4010"]},
+  {q:"Soliq xarajati yopildi. 9910 schyot qaysi tomonda?", correct:"Kredit 9810", opts:["Kredit 9810","Debet 9810","Kredit 9910","Debet 9010"]},
+  {q:"Soliq xarajati yopildi. 9910 schyot qaysi tomonda?", correct:"Debet 9910", opts:["Debet 9910","Kredit 9910","Debet 9810","Kredit 6410"]},
+  {q:"Xaridorga tovar yuklandi. 4010 schyot qaysi tomonda?", correct:"Debet 4010", opts:["Debet 4010","Kredit 4010","Debet 5110","Kredit 9010"]},
+  {q:"Ijara uchun soliq hisoblandi. 6410 schyot qaysi tomonda?", correct:"Kredit 6410", opts:["Kredit 6410","Debet 6410","Kredit 9010","Debet 5110"]},
+  {q:"Moliyaviy natija yopildi. 9010 schyot qaysi tomonda?", correct:"Debet 9010", opts:["Debet 9010","Kredit 9010","Debet 9810","Kredit 9910"]},
+  {q:"Kassadan soliq to'landi. 5010 schyot qaysi tomonda?", correct:"Kredit 5010", opts:["Kredit 5010","Debet 5010","Kredit 5110","Debet 6410"]},
+  {q:"Hisoblangan soliq to'landi. 6410 schyot qaysi tomonda?", correct:"Debet 6410", opts:["Debet 6410","Kredit 6410","Debet 9810","Kredit 5010"]},
+  {q:"Boshqa daromad olindi. 9020 schyot qaysi tomonda?", correct:"Kredit 9020", opts:["Kredit 9020","Debet 9020","Kredit 9010","Debet 4010"]},
+  {q:"Aylanma soliq xarajati aks ettirildi. 9810 qaysi tomonda?", correct:"Debet 9810", opts:["Debet 9810","Kredit 9810","Debet 9410","Kredit 6410"]},
+  {q:"Soliq ortiqcha to'landi, qaytarildi. 5110 qaysi tomonda?", correct:"Debet 5110", opts:["Debet 5110","Kredit 5110","Debet 6410","Kredit 5010"]},
+  {q:"Soliq ortiqcha to'landi, qaytarildi. 6410 qaysi tomonda?", correct:"Kredit 6410", opts:["Kredit 6410","Debet 6410","Kredit 5110","Debet 9810"]},
+  {q:"Tekin berilgan tovar uchun soliq hisoblandi. 9810 qaysi tomonda?", correct:"Debet 9810", opts:["Debet 9810","Kredit 9810","Debet 6410","Kredit 9010"]},
+  {q:"Tekin berilgan tovar uchun soliq hisoblandi. 6410 qaysi tomonda?", correct:"Kredit 6410", opts:["Kredit 6410","Debet 6410","Kredit 9810","Debet 5110"]},
+  {q:"Eksportdan daromad olindi. 4010 schyot qaysi tomonda?", correct:"Debet 4010", opts:["Debet 4010","Kredit 4010","Debet 5110","Kredit 9010"]}
+];
+
+let gState = { idx:0, correct:0, wrong:0, answers:[], timer:null, timeLeft:15 };
+
+function startGame() {
+  gState = { idx:0, correct:0, wrong:0, answers:[], timer:null, timeLeft:15 };
+  document.getElementById('gameStart').style.display = 'none';
+  document.getElementById('gameResult').style.display = 'none';
+  document.getElementById('gamePlay').style.display = 'block';
+  showGameQ();
+}
+
+function showGameQ() {
+  if (gState.idx >= 20) { endGame(); return; }
+  const q = gameQuestions[gState.idx];
+  document.getElementById('gQuestion').textContent = q.q;
+  document.getElementById('gNum').textContent = gState.idx + 1;
+  document.getElementById('gCorrect').textContent = gState.correct;
+  document.getElementById('gWrong').textContent = gState.wrong;
+  document.getElementById('gProgress').style.width = ((gState.idx+1)/20*100)+'%';
+  
+  const opts = shuffle(q.opts);
+  const labels = ['A','B','C','D'];
+  let html = '';
+  opts.forEach((o, i) => {
+    html += `<button class="option-btn" onclick="answerGame(this,'${o.replace(/'/g,"\\'")}')">
+      <span class="label">${labels[i]}</span>${o}</button>`;
+  });
+  document.getElementById('gOptions').innerHTML = html;
+  
+  gState.timeLeft = 15;
+  document.getElementById('gTimer').style.width = '100%';
+  clearInterval(gState.timer);
+  gState.timer = setInterval(() => {
+    gState.timeLeft -= 0.1;
+    document.getElementById('gTimer').style.width = Math.max(0, gState.timeLeft/15*100)+'%';
+    if (gState.timeLeft <= 3) playTickSound();
+    if (gState.timeLeft <= 0) {
+      clearInterval(gState.timer);
+      timeoutGame();
+    }
+  }, 100);
+}
+
+function answerGame(btn, answer) {
+  clearInterval(gState.timer);
+  const q = gameQuestions[gState.idx];
+  const allBtns = document.querySelectorAll('#gOptions .option-btn');
+  allBtns.forEach(b => {
+    b.classList.add('disabled');
+    if (b.textContent.trim().replace(/^[A-D]/, '') === q.correct.trim() || b.innerText.includes(q.correct)) {
+      // find the correct one
+    }
+  });
+  
+  const isCorrect = answer === q.correct;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    gState.correct++;
+    playCorrectSound();
+    launchFireworks();
+  } else {
+    btn.classList.add('wrong');
+    gState.wrong++;
+    playWrongSound();
+    allBtns.forEach(b => {
+      if (b.textContent.replace(/^[A-D]/, '').trim() === q.correct) b.classList.add('correct');
+    });
+  }
+  gState.answers.push({ q: q.q, correct: q.correct, given: answer, ok: isCorrect });
+  
+  setTimeout(() => { gState.idx++; showGameQ(); }, 1500);
+}
+
+function timeoutGame() {
+  const q = gameQuestions[gState.idx];
+  const allBtns = document.querySelectorAll('#gOptions .option-btn');
+  allBtns.forEach(b => {
+    b.classList.add('disabled');
+    if (b.textContent.replace(/^[A-D]/, '').trim() === q.correct) b.classList.add('correct');
+  });
+  gState.wrong++;
+  playWrongSound();
+  gState.answers.push({ q: q.q, correct: q.correct, given: 'Vaqt tugadi', ok: false });
+  setTimeout(() => { gState.idx++; showGameQ(); }, 1500);
+}
+
+function endGame() {
+  clearInterval(gState.timer);
+  document.getElementById('gamePlay').style.display = 'none';
+  const pct = Math.round(gState.correct / 20 * 100);
+  let msg = pct >= 90 ? "Ajoyib natija! Siz buxgalteriya ustasisiz!" :
+            pct >= 70 ? "Yaxshi natija! Biroz mashq qiling." :
+            pct >= 50 ? "O'rtacha natija. Yana takrorlang." :
+            "Mashq qilishni davom eting!";
+  if (pct >= 80) { launchFireworks(); playCelebration(); }
+  
+  let reviewHtml = '';
+  gState.answers.forEach((a, i) => {
+    const cls = a.ok ? 'correct-review' : '';
+    reviewHtml += `<div class="review-item ${cls}">
+      <div class="q-text">${i+1}. ${a.q}</div>
+      <div class="a-info">Sizning javob: <span class="${a.ok?'right':'wrong-a'}">${a.given}</span> | To'g'ri javob: <span class="right">${a.correct}</span></div>
+    </div>`;
+  });
+  
+  document.getElementById('gameResult').style.display = 'block';
+  document.getElementById('gameResult').innerHTML = `
+    <div class="card results-card">
+      <div class="score-circle">${pct}%</div>
+      <h2>${gState.correct} / 20 to'g'ri</h2>
+      <p class="msg">${msg}</p>
+      <button class="start-btn" onclick="startGame()" style="margin-bottom:20px;">&#128260; Qaytadan o'ynash</button>
+      <div class="review-list">${reviewHtml}</div>
+    </div>`;
+}
+
+// ============ TESTS (1, 2, 3) ============
+const test1Data = [
+  {q:"Aylanmadan olinadigan soliq ob'yekti nima?",
+    opts:["Jami daromad hisobi","Faqat foyda summasi","Faqat tushum summasi","Asosiy vosita qiymati"], correct:0},
+  {q:"Soliq davri qanday belgilangan?",
+    opts:["Kalendar yil davri","Yarim yillik davr","Choraklik hisobot davri","Oylik hisob davri"], correct:0},
+  {q:"Hisobot davri nima hisoblanadi?",
+    opts:["Bir oy muddati","Bir chorak muddati","Yarim yil muddati","Bir yil muddati"], correct:0},
+  {q:"Asosiy soliq stavkasi necha foiz?",
+    opts:["To'rt foiz stavka","Ikki foiz stavka","Uch foiz stavka","Besh foiz stavka"], correct:0},
+  {q:"YaTT uchun soliq stavkasi qancha?",
+    opts:["Bir foiz stavkada","Ikki foiz stavkada","To'rt foiz stavkada","Uch foiz stavkada"], correct:0},
+  {q:"Jami daromad chegarasi qancha?",
+    opts:["1 mlrd so'm miqdor","500 mln so'm miqdor","2 mlrd so'm miqdor","100 mln so'm miqdor"], correct:0},
+  {q:"Soliq qachon to'lanadi?",
+    opts:["Keyingi oy 15-kuni","Keyingi oy 25-kuni","Chorak oxirida to'lov","Yil oxirida to'lov"], correct:0},
+  {q:"Daromad qanday usulda hisoblanadi?",
+    opts:["O'sib boruvchi yakun","Har oy alohida hisob","Choraklik jami hisob","Yillik bir marta hisob"], correct:0},
+  {q:"Import qiluvchi soliq to'lay oladimi?",
+    opts:["Yo'q to'lay olmaydi","Ha to'lashi mumkin","Faqat oz miqdorda","Ruxsat bilan to'laydi"], correct:0},
+  {q:"IT-Park rezidentlari uchun stavka qanday?",
+    opts:["Soliqdan ozod etilgan","To'rt foiz stavkada","Ikki foiz stavkada","Bir foiz stavkada"], correct:0}
+];
+
+const test2Data = [
+  {q:"Quyidagilardan qaysi biri noto'g'ri?",
+    opts:["Hisobot davri — chorak","Soliq davri — yil","Stavka — 4 foiz","Ob'yekt — jami daromad"], correct:0},
+  {q:"Soliq bazasidan nima chegirilmaydi?",
+    opts:["Ish haqi xarajatlari","Davlat obligatsiya daromadi","Soliq agentda dividendlar","Qaytariladigan tara qiymati"], correct:0},
+  {q:"Quyidagi fikrlardan qaysi biri noto'g'ri?",
+    opts:["Import qiluvchi to'laydi","Auditorlar to'lay olmaydi","Bozorlar to'lay olmaydi","Aksiz ishlab chiqaruvchi olmaydi"], correct:0},
+  {q:"Soliq hisob-kitobida nima yetishmayapti: bazani aniqlab, stavkaga ko'paytirib, natijani topdi?",
+    opts:["Avvalgi to'lov chegirilmadi","Barchasi to'g'ri bajarildi","Stavka noto'g'ri tanlangan","Baza noto'g'ri hisoblangan"], correct:0},
+  {q:"Daromad yanvar-martda 400 mln. Mart uchun soliq 16 mln. Nima noto'g'ri?",
+    opts:["Avvalgi oylar chegirilmagan","Soliq to'g'ri hisoblangan","Stavka noto'g'ri qo'llangan","Baza noto'g'ri aniqlangan"], correct:0},
+  {q:"Korxona 1.2 mlrd daromad oldi. Aylanma soliq to'lamoqchi. Nima noto'g'ri?",
+    opts:["Chegara oshgan, mumkin emas","To'lashi mumkin, to'g'ri","Stavka 4 foiz qo'llanadi","Hisobot oylik taqdim etiladi"], correct:0},
+  {q:"Tovar tekinga berildi. Soliq hisoblanmadi. Qanday tuzatish kerak?",
+    opts:["Tannarxdan soliq hisoblash","Soliq hisoblamaslik to'g'ri","Bozor narxdan hisoblash","Xaridor to'lashi kerak"], correct:0},
+  {q:"Vositachi daromad chegarasini mukofotdan hisobladi. Nima noto'g'ri?",
+    opts:["Umumiy aylanmadan hisoblash","Mukofotdan hisoblash to'g'ri","Faqat foydadan hisoblash","Xarajatlardan hisoblash kerak"], correct:0},
+  {q:"Hisob-kitob mart uchun faqat mart daromadini ko'rsatdi. Nima noto'g'ri?",
+    opts:["Yanvar-mart ko'rsatish kerak","Faqat mart ko'rsatish to'g'ri","Choraklik ko'rsatish kerak","Yillik ko'rsatish kerak"], correct:0},
+  {q:"Korxona 15 yanvarda dekabr solig'ini to'ladi. Nima noto'g'ri?",
+    opts:["Barchasi to'g'ri bajarildi","15 fevralda to'lash kerak","Yil oxirida to'lash kerak","30 yanvarda to'lash kerak"], correct:0}
+];
+
+const test3Data = [
+  {q:"Aylanma soliq hisoblandi. To'g'ri o'tkazma qaysi?",
+    opts:["Dt 9810 — Kt 6410","Dt 6410 — Kt 9810","Dt 9810 — Kt 5110","Dt 6410 — Kt 5110"], correct:0},
+  {q:"Soliq byudjetga to'landi. To'g'ri o'tkazma qaysi?",
+    opts:["Dt 6410 — Kt 5110","Dt 5110 — Kt 6410","Dt 9810 — Kt 5110","Dt 6410 — Kt 9810"], correct:0},
+  {q:"Tovar realizatsiyasidan daromad olindi. To'g'ri o'tkazma?",
+    opts:["Dt 4010 — Kt 9010","Dt 9010 — Kt 4010","Dt 5110 — Kt 9010","Dt 4010 — Kt 6410"], correct:0},
+  {q:"Kassadan byudjetga soliq to'landi. To'g'ri o'tkazma?",
+    opts:["Dt 6410 — Kt 5010","Dt 5010 — Kt 6410","Dt 6410 — Kt 5110","Dt 9810 — Kt 5010"], correct:0},
+  {q:"Soliq xarajati yil oxirida yopildi. To'g'ri o'tkazma?",
+    opts:["Dt 9910 — Kt 9810","Dt 9810 — Kt 9910","Dt 9010 — Kt 9810","Dt 9910 — Kt 6410"], correct:0},
+  {q:"Xaridordan hisob raqamga pul tushdi. To'g'ri o'tkazma?",
+    opts:["Dt 5110 — Kt 4010","Dt 4010 — Kt 5110","Dt 5110 — Kt 9010","Dt 5010 — Kt 4010"], correct:0},
+  {q:"Boshqa daromad (jarima) olindi. To'g'ri o'tkazma?",
+    opts:["Dt 4010 — Kt 9020","Dt 9020 — Kt 4010","Dt 5110 — Kt 9020","Dt 4010 — Kt 9010"], correct:0},
+  {q:"Ortiqcha to'langan soliq qaytarildi. To'g'ri o'tkazma?",
+    opts:["Dt 5110 — Kt 6410","Dt 6410 — Kt 5110","Dt 5110 — Kt 9810","Dt 5010 — Kt 6410"], correct:0},
+  {q:"Tekin tovar uchun soliq hisoblandi. To'g'ri o'tkazma?",
+    opts:["Dt 9810 — Kt 6410","Dt 6410 — Kt 9810","Dt 9010 — Kt 6410","Dt 9810 — Kt 5110"], correct:0},
+  {q:"Realizatsiya daromadi yopildi. To'g'ri o'tkazma?",
+    opts:["Dt 9010 — Kt 9910","Dt 9910 — Kt 9010","Dt 9010 — Kt 9810","Dt 9010 — Kt 6410"], correct:0}
+];
+
+// Test engine
+const testState = {};
+
+function startTest(testId) {
+  const data = testId === 'test1' ? test1Data : testId === 'test2' ? test2Data : test3Data;
+  testState[testId] = { idx:0, correct:0, wrong:0, answers:[], data: data, timer:null, timeLeft:20 };
+  document.getElementById(testId+'Start').style.display = 'none';
+  document.getElementById(testId+'Result').style.display = 'none';
+  document.getElementById(testId+'Play').style.display = 'block';
+  showTestQ(testId);
+}
+
+function showTestQ(testId) {
+  const st = testState[testId];
+  if (st.idx >= st.data.length) { endTest(testId); return; }
+  
+  const q = st.data[st.idx];
+  const pct = ((st.idx+1)/st.data.length*100);
+  
+  // Shuffle options with tracking
+  const indexed = q.opts.map((o, i) => ({text: o, origIdx: i}));
+  const shuffled = shuffle(indexed);
+  const correctText = q.opts[q.correct];
+  
+  const labels = ['A','B','C','D'];
+  let optsHtml = '';
+  shuffled.forEach((item, i) => {
+    optsHtml += `<button class="option-btn" onclick="answerTest('${testId}',this,'${item.text.replace(/'/g,"\\'")}')">
+      <span class="label">${labels[i]}</span>${item.text}</button>`;
+  });
+  
+  // Store correct text for checking
+  st.currentCorrect = correctText;
+  
+  let html = `
+    <div class="game-header">
+      <div class="stats-row">
+        <div class="stat-item"><div class="dot" style="background:var(--accent);"></div> To'g'ri: <span>${st.correct}</span></div>
+        <div class="stat-item"><div class="dot" style="background:var(--red);"></div> Noto'g'ri: <span>${st.wrong}</span></div>
+        <div class="stat-item">Savol: ${st.idx+1}/${st.data.length}</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="timer-bar"><div class="timer-fill" id="${testId}Timer" style="width:100%"></div></div>
+    </div>
+    <div class="question-box">${q.q}</div>
+    <div class="options-grid">${optsHtml}</div>`;
+  
+  document.getElementById(testId+'Play').innerHTML = html;
+  
+  st.timeLeft = 20;
+  clearInterval(st.timer);
+  st.timer = setInterval(() => {
+    st.timeLeft -= 0.1;
+    const el = document.getElementById(testId+'Timer');
+    if (el) el.style.width = Math.max(0, st.timeLeft/20*100)+'%';
+    if (st.timeLeft <= 3) playTickSound();
+    if (st.timeLeft <= 0) {
+      clearInterval(st.timer);
+      timeoutTest(testId);
+    }
+  }, 100);
+}
+
+function answerTest(testId, btn, answer) {
+  const st = testState[testId];
+  clearInterval(st.timer);
+  
+  const allBtns = document.querySelectorAll(`#${testId}Play .option-btn`);
+  allBtns.forEach(b => b.classList.add('disabled'));
+  
+  const isCorrect = answer === st.currentCorrect;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    st.correct++;
+    playCorrectSound();
+    launchFireworks();
+  } else {
+    btn.classList.add('wrong');
+    st.wrong++;
+    playWrongSound();
+    allBtns.forEach(b => {
+      if (b.textContent.replace(/^[A-D]/, '').trim() === st.currentCorrect) b.classList.add('correct');
+    });
+  }
+  
+  st.answers.push({
+    q: st.data[st.idx].q,
+    correct: st.currentCorrect,
+    given: answer,
+    ok: isCorrect
+  });
+  
+  setTimeout(() => { st.idx++; showTestQ(testId); }, 1500);
+}
+
+function timeoutTest(testId) {
+  const st = testState[testId];
+  const allBtns = document.querySelectorAll(`#${testId}Play .option-btn`);
+  allBtns.forEach(b => {
+    b.classList.add('disabled');
+    if (b.textContent.replace(/^[A-D]/, '').trim() === st.currentCorrect) b.classList.add('correct');
+  });
+  st.wrong++;
+  playWrongSound();
+  st.answers.push({
+    q: st.data[st.idx].q,
+    correct: st.currentCorrect,
+    given: 'Vaqt tugadi',
+    ok: false
+  });
+  setTimeout(() => { st.idx++; showTestQ(testId); }, 1500);
+}
+
+function endTest(testId) {
+  const st = testState[testId];
+  clearInterval(st.timer);
+  document.getElementById(testId+'Play').style.display = 'none';
+  
+  const total = st.data.length;
+  const pct = Math.round(st.correct / total * 100);
+  let msg = pct >= 90 ? "Zo'r natija! Bilimingiz a'lo darajada!" :
+            pct >= 70 ? "Yaxshi! Biroz takrorlash foydali bo'ladi." :
+            pct >= 50 ? "O'rtacha natija. Mavzuni qayta o'rganing." :
+            "Natijaviy mashq qiling va qayta urinib ko'ring!";
+  
+  if (pct >= 80) { launchFireworks(); playCelebration(); }
+  
+  let reviewHtml = '';
+  st.answers.forEach((a, i) => {
+    const cls = a.ok ? 'correct-review' : '';
+    reviewHtml += `<div class="review-item ${cls}">
+      <div class="q-text">${i+1}. ${a.q}</div>
+      <div class="a-info">Sizning javob: <span class="${a.ok?'right':'wrong-a'}">${a.given}</span> | To'g'ri javob: <span class="right">${a.correct}</span></div>
+    </div>`;
+  });
+  
+  const titleMap = {
+    test1: "Test 1 — Nazariya",
+    test2: "Test 2 — Tahliliy",
+    test3: "Test 3 — O'tkazmalar"
+  };
+  
+  document.getElementById(testId+'Result').style.display = 'block';
+  document.getElementById(testId+'Result').innerHTML = `
+    <div class="card results-card">
+      <div class="score-circle">${pct}%</div>
+      <h2>${titleMap[testId]}: ${st.correct} / ${total} to'g'ri</h2>
+      <p class="msg">${msg}</p>
+      <p style="color:var(--gray);font-size:12px;margin-bottom:16px;">FAXR MADAD KONSALT — Buxgalteriya maktabi</p>
+      <button class="start-btn" onclick="startTest('${testId}')" style="margin-bottom:20px;">&#128260; Qaytadan</button>
+      <div class="review-list">
+        <h3 style="margin-bottom:12px;font-size:16px;">Batafsil tahlil:</h3>
+        ${reviewHtml}
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
